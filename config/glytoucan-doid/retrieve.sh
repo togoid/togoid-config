@@ -11,7 +11,7 @@ WORKDIR=glytoucan_doid
 CURL=/usr/bin/curl
 
 for i in $(seq 1 3); do
-  if [ ! -e query${i}.rq ]; then echo "必要なファイルが不足しています。:query${i}.rq"; exit; fi
+  if [ ! -e query${i}.rq ]; then echo "必要なファイルが不足しています。:query${i}.rq" >&2; exit 1; fi
 done
 
 if [ ! -e $WORKDIR ]; then
@@ -24,19 +24,28 @@ for i in $(seq 1 3); do
   $CURL -o ${WORKDIR}/query${i}.txt -sSH "Accept: text/tab-separated-values" --data-urlencode query@query${i}.rq $ENDPOINT
 done
 
-# エラー終了しているファイルを検索し、改めて検索、をエラーがなくなるまで行う。
-# ファイル冒頭に "pubchem_id" が書かれていない場合に、エラーと判断する。
-ERROR_FILES=$(find ${WORKDIR} -type f -exec sh -c '(head -1 {} | grep -m 1 -q "^.do") || basename {} .txt' \;)
-while true; do
-  if [ -n "$ERROR_FILES" ]; then
-     for i in $ERROR_FILES; do
-       $CURL -o ${WORKDIR}/${i}.txt -sSH "Accept: text/tab-separated-values" --data-urlencode query@${i}.rq $ENDPOINT
-     done
-     ERROR_FILES=$(for f in $ERROR_FILES; do echo ${WORKDIR}/${f}.txt; done | xargs -IFILE sh -c '(head -1 FILE | grep -m 1 -q "^\?do") || basename FILE .txt')
-     sleep 5
-  else
-     break
+# エラー終了しているファイルを検索し、改めて検索、をエラーがなくなるまで行う(最大 MAX_RETRY 回)。
+# ファイル冒頭に "?do" が書かれていない場合に、エラーと判断する。
+MAX_RETRY=10
+check_errors() {
+  for f in "$@"; do
+    head -1 "${WORKDIR}/${f}.txt" 2>/dev/null | grep -q '^?do' || echo "$f"
+  done
+}
+
+ERROR_FILES=$(check_errors query1 query2 query3)
+retry=0
+while [ -n "$ERROR_FILES" ]; do
+  if [ "$retry" -ge "$MAX_RETRY" ]; then
+    echo "Retry limit exceeded: $ERROR_FILES" >&2
+    exit 1
   fi
+  retry=$((retry + 1))
+  sleep 5
+  for i in $ERROR_FILES; do
+    $CURL -o ${WORKDIR}/${i}.txt -sSH "Accept: text/tab-separated-values" --data-urlencode query@${i}.rq $ENDPOINT
+  done
+  ERROR_FILES=$(check_errors $ERROR_FILES)
 done
 
 ./gen_pairs.pl ${WORKDIR}/query*.txt | sort -u
