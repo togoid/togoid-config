@@ -5,6 +5,7 @@ Error: check_remote_file_time(input/homologene/homologene.data, https://ftp.ncbi
 Error: Remote file is empty
 Error: check_remote_file_time(input/interpro/interpro2go, https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/interpro2go): no time information in ""
 Error: Remote file is empty
+Error: check_remote_file_time(input/interpro/protein2ipr.dat.gz, https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/protein2ipr.dat.gz): no time information in ""
 Error: Remote file is empty
 Error: check_remote_file_time(input/interpro/interpro.xml.gz, https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/interpro.xml.gz): no time information in ""
 Error: check_remote_file_time(input/mirbase/mirna.txt, https://www.mirbase.org/download/CURRENT/database_files/mirna.txt): no time information in ""
@@ -17,15 +18,12 @@ Error: check_remote_file_time(input/mirbase/mirna_pre_mature.txt, https://www.mi
 curl: (22) The requested URL returned error: 500
 Error: download_file(input/mirbase, https://www.mirbase.org/download/CURRENT/database_files/mirna_pre_mature.txt): Command failed with status (22): [curl -sS -R -f -L -o 'input/mirbase/mirna_...]
 Error: check_remote_file_time(input/rnacentral/id_mapping.tsv.gz, https://ftp.ebi.ac.uk/pub/databases/RNAcentral/current_release/id_mapping/id_mapping.tsv.gz): no time information in ""
-Error: Remote file is empty
+Error: check_remote_file_time(input/rnacentral/rnacentral.gpi.gz, https://ftp.ebi.ac.uk/pub/databases/RNAcentral/current_release/gpi/rnacentral.gpi.gz): no time information in ""
 Error: Remote file is empty
 Error: check_remote_file_time(input/togovar/tgvid2pubmed.tsv.gz, https://grch38.togovar.org/public/togoid/tgvid2pubmed.tsv.gz): no time information in ""
 curl: (22) The requested URL returned error: 403
 Error: download_file(input/togovar, https://grch38.togovar.org/public/togoid/tgvid2pubmed.tsv.gz): Command failed with status (22): [curl -sS -R -f -L -o 'input/togovar/tgvid2...]
-Error: check_remote_file_time(input/uniprot/idmapping.dat.gz, https://ftp.ebi.ac.uk/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping.dat.gz): no time information in ""
-Error: Remote file is empty
 Error: check_remote_file_time(input/uniprot/idmapping_selected.tab.gz, https://ftp.ebi.ac.uk/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping_selected.tab.gz): no time information in ""
-Error: Remote file is empty
 Error: check_remote_file_time(input/zfin/transcripts.txt, https://zfin.org/downloads/transcripts.txt): no time information in ""
 Error: Remote file is empty
 # Error: output/tsv/chembl_compound-pubchem_substance.tsv new file size per old 0 / 9822667 = 0.0 < 0.5

@@ -1,4 +1,4 @@
-Sat Dec  5 07:10:53 JST 2026
+Mon Dec 14 19:50:28 JST 2026
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/affy_probeset-ncbigene.tsv | grep -vP '^(\d{3,}(?:_[a-z])?_at)	(\d+)$' | head
 AFFX-HSAC07/X00351_3_at	60
 AFFX-HSAC07/X00351_5_at	60
@@ -13,10 +13,12 @@ AFFX-HUMISGF3A/M97935_MB_at	6772
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_insdc-bioproject.tsv | grep -vP '^(GCA_\d{9})(?:\.\d+)?	(PRJ[DEN][A-Z]\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_insdc-biosample.tsv | grep -vP '^(GCA_\d{9})(?:\.\d+)?	(SAM[NED]\w?\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_insdc-insdc_master.tsv | grep -vP '^(GCA_\d{9})(?:\.\d+)?	(?:insdc:)?([A-Z]{4,6}\d{8,10})(?:\.\d+)?$' | head
+awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_insdc-pubmed.tsv | grep -vP '^(GCA_\d{9})(?:\.\d+)?	(?:pmid:|PMID:)?(\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_insdc-taxonomy.tsv | grep -vP '^(GCA_\d{9})(?:\.\d+)?	(\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_refseq-bioproject.tsv | grep -vP '^(GCF_\d{9})(?:\.\d+)?	(PRJ[DEN][A-Z]\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_refseq-biosample.tsv | grep -vP '^(GCF_\d{9})(?:\.\d+)?	(SAM[NED]\w?\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_refseq-insdc_master.tsv | grep -vP '^(GCF_\d{9})(?:\.\d+)?	(?:insdc:)?([A-Z]{4,6}\d{8,10})(?:\.\d+)?$' | head
+awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_refseq-pubmed.tsv | grep -vP '^(GCF_\d{9})(?:\.\d+)?	(?:pmid:|PMID:)?(\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/assembly_refseq-taxonomy.tsv | grep -vP '^(GCF_\d{9})(?:\.\d+)?	(\d+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/bioproject-biosample.tsv | grep -vP '^(PRJ[DEN][A-Z]\d+)	(SAM[NED]\w?\d+)$' | head
 BioProject	SAMN02351597
@@ -549,4 +551,4 @@ awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/wikipathways-ncbigene.tsv | grep
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/wikipathways-uniprot.tsv | grep -vP '^(WP\d{1,5})(?:\_r\d+)?	(?:([A-NR-Z][0-9](?:[A-Z][A-Z0-9][A-Z0-9][0-9]){1,2}(?:-\d+)?)|([OPQ][0-9][A-Z0-9][A-Z0-9][A-Z0-9][0-9](?:-\d+)?)(?:\.\d+)?)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/zfin_gene-zfin_transcript.tsv | grep -vP '^(ZDB\-[A-Z]+\-\d{6}\-\d+)	(ZDB\-[A-Z]+\-\d{6}\-\d+)$' | head
 no related gene	ZDB-TSCRIPT-200330-1
-Sat Dec  5 09:02:30 JST 2026
+Mon Dec 14 21:29:04 JST 2026
