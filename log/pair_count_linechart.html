@@ -1,79 +1,331 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TogoID Pair Stats</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TogoID Pair Stats</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: #ffffff;
+    --text: #191919;
+    --text-muted: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --series: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #191919;
+      --text: #efefef;
+      --text-muted: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --series: #338ced;
+    }
+  }
+  body {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    background: var(--surface);
+    color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h1 { margin: 0 0 12px; font-size: 20px; }
+  #controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  #controls label { max-width: 100%; }
+  select { max-width: 100%; padding: 4px 8px; font: inherit; }
+  #chart { position: relative; height: 440px; margin-top: 16px; }
+  #chart svg { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  #chart svg:focus { outline: none; }
+  #chart svg:focus-visible { outline: 2px solid var(--series); }
+  #chart text { fill: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .grid { stroke: var(--grid); }
+  .axis, .crosshair { stroke: var(--axis); }
+  .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+  #tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--axis);
+    border-radius: 6px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  #tooltip[hidden] { display: none; }
+  #tooltip strong { display: block; font-size: 16px; }
+  #tooltip span, #status { color: var(--text-muted); }
+  details { margin-top: 16px; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 2px 24px 2px 0; text-align: left; }
+  th + th, td + td { text-align: right; }
+</style>
 </head>
 <body>
-<script type="module" src="https://togostanza.github.io/metastanza/linechart.js" async></script>
-
-<select id="options">
-</select>
-
-<togostanza-linechart
-  id="linechart"
-  data-url="https://raw.githubusercontent.com/togoid/togoid-config/main/log/pair_count_history.tsv"
-  data-type="tsv"
-  category="Date"
-  value="ncbigene-go"
-  group-by=""
-  category-title=""
-  value-title=""
-  legend-title=""
-  custom-css-url=""
-  width="800"
-  height="400"
-  padding="50"
-  legend="true"
-  xgrid="true"
-  ygrid="true"
-  xtick="false"
-  ytick="true"
-  xlabel-angle="90"
-  ylabel-angle="0"
-  xlabel-padding="40"
-  ylabel-padding="5"
-  xtitle-padding="10"
-  ytitle-padding="10"
-  xaxis-placement="bottom"
-  yaxis-placement="left"
-></togostanza-linechart>
+<h1>TogoID Pair Stats</h1>
+<div id="controls">
+  <label>Pair: <select id="options" disabled></select></label>
+  <label><input type="checkbox" id="fit-y" checked> Fit Y axis to data range</label>
+  <label><input type="checkbox" id="skip-empty"> Ignore zero and missing values</label>
+</div>
+<p id="status" role="status">Loading…</p>
+<div id="chart">
+  <svg id="svg" tabindex="0" role="img" aria-describedby="tooltip"></svg>
+  <div id="tooltip" aria-live="polite" hidden><strong></strong><span></span></div>
+</div>
+<details>
+  <summary>Show data table</summary>
+  <table>
+    <thead><tr><th scope="col">Date</th><th scope="col">Pairs</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</details>
 
 <script>
-  // ページ読み込み時に選択肢を読み込む
-  document.addEventListener("DOMContentLoaded", function () {
-    loadOptions();
-    // プルダウンメニューの変更をリッスン
-    document.getElementById('options').addEventListener('change', function (event) {
-      const chartElement = document.getElementById('linechart');
-      chartElement.setAttribute('value', event.target.value);
-    })
-  });
+const DATA_URL = 'https://raw.githubusercontent.com/togoid/togoid-config/main/log/pair_count_history.tsv';
+const DEFAULT_PAIR = 'ncbigene-go';
+const MARGIN = { top: 16, right: 24, bottom: 32 };
 
-  // テキストファイルから選択肢を読み込む関数
-  function loadOptions() {
-    const filePath = 'https://raw.githubusercontent.com/togoid/togoid-config/main/log/pair_count_history.tsv';
-    // ファイルを非同期で読み込む
-    fetch(filePath)
-      .then(response => response.text())
-      .then(data => {
-        // プルダウンメニューに選択肢を追加
-        const lines = data.split('\n');
-        const colnames = lines[0].split('\t').slice(1);
-        const selectElement = document.getElementById('options');
-        colnames.forEach(colname => {
-          const optionElement = document.createElement('option');
-          optionElement.value = colname.trim();
-          optionElement.text = colname.trim();
-          if (colname == "ncbigene-go")
-            optionElement.setAttribute('selected', 'selected');
-          selectElement.appendChild(optionElement);
-        });
-      })
-      .catch(error => console.error('選択肢の読み込みに失敗しました', error));
+const select = document.getElementById('options');
+const fitY = document.getElementById('fit-y');
+const skipEmpty = document.getElementById('skip-empty');
+const chart = document.getElementById('chart');
+const svg = document.getElementById('svg');
+const tooltip = document.getElementById('tooltip');
+const status = document.getElementById('status');
+const fullNumber = new Intl.NumberFormat('en-US');
+const compactNumber = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 });
+
+let header = [];
+let records = [];
+let points = [];        // [{ date, time, value, px, py }] for the selected pair; value is null if missing
+let measured = [];      // points to plot: those with a value, minus zeros if "ignore" is on
+let activeIndex = -1;   // index into measured
+let hoverLayer = null;
+
+function parseTsv(text) {
+  const lines = text.split(/\r?\n/).filter(line => line !== '');
+  header = lines[0].split('\t').map(name => name.trim());
+  records = lines.slice(1).map(line => line.split('\t'));
+}
+
+function el(name, attributes, parent, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+// Smallest 1/2/5 x 10^n step that covers the range in about five intervals
+function niceStep(range) {
+  const rough = Math.max(range / 5, 1);
+  const power = 10 ** Math.floor(Math.log10(rough));
+  return [1, 2, 5, 10].map(n => n * power).find(step => step >= rough);
+}
+
+// Y axis range and ticks: from zero, or fitted to the data
+function yScale() {
+  const values = measured.map(point => point.value);
+  const max = values.length ? Math.max(...values) : 0;
+  const min = fitY.checked && values.length ? Math.min(...values) : 0;
+  const step = niceStep(max - min);
+  let low = Math.floor(min / step) * step;
+  let high = Math.ceil(max / step) * step;
+  if (low === high) {   // constant values: keep the line off the edges
+    low = Math.max(low - step, 0);
+    high += step;
+  }
+  const ticks = [];
+  for (let value = low; value <= high; value += step) ticks.push(value);
+  // Compact labels have two decimals; use full numbers when the step is finer than that
+  const unit = [1e9, 1e6, 1e3].find(n => high >= n) ?? 1;
+  const format = unit === 1 || step >= unit / 100 ? compactNumber : fullNumber;
+  return { low, high, ticks: ticks.map(value => ({ value, label: format.format(value) })) };
+}
+
+// X axis ticks: first days of months, or the data dates themselves for short periods
+function xTicks(plotted, plotWidth) {
+  const start = plotted[0].time;
+  const end = plotted[plotted.length - 1].time;
+  const months = (end - start) / (365.25 / 12 * 86400000);
+  const ticks = [];
+  if (months < 4) {
+    const minGap = (end - start) * 90 / plotWidth;
+    for (const { time, date } of plotted) {
+      if (!ticks.length || time - ticks[ticks.length - 1].time >= minGap) ticks.push({ time, label: date });
     }
-</script>
+    return ticks;
+  }
+  const maxTicks = Math.max(plotWidth / 72, 1);
+  const monthStep = [1, 2, 3, 6].find(n => months / n <= maxTicks)
+    ?? 12 * Math.ceil(months / 12 / maxTicks);
+  for (let month = new Date(start).getUTCFullYear() * 12; ; month += monthStep) {
+    const time = Date.UTC(Math.floor(month / 12), month % 12);
+    if (time > end) return ticks;
+    if (time >= start) ticks.push({ time, label: new Date(time).toISOString().slice(0, 7) });
+  }
+}
 
+function selectPair() {
+  const column = header.indexOf(select.value);
+  points = records.map(record => {
+    const raw = (record[column] ?? '').trim();
+    return { date: record[0], time: Date.parse(record[0]), value: raw === '' ? null : Number(raw) };
+  });
+  measured = points.filter(point => point.value !== null && !(skipEmpty.checked && point.value === 0));
+  status.textContent = measured.length ? '' : 'No data for this pair.';
+  status.hidden = measured.length > 0;
+  svg.setAttribute('aria-label', `Number of ${select.value} ID pairs over time`);
+
+  document.getElementById('rows').replaceChildren(...[...measured].reverse().map(point => {
+    const row = document.createElement('tr');
+    row.insertCell().textContent = point.date;
+    row.insertCell().textContent = fullNumber.format(point.value);
+    return row;
+  }));
+  draw();
+}
+
+function draw() {
+  hideTooltip();
+  svg.replaceChildren();
+  if (!points.length) return;
+
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  const right = width - MARGIN.right;
+  const bottom = height - MARGIN.bottom;
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+  // When empty values are ignored, the X axis covers only the period that has data
+  const plotted = skipEmpty.checked ? measured : points;
+  if (!plotted.length) return;
+  const start = plotted[0].time;
+  const end = plotted[plotted.length - 1].time;
+  const { low, high, ticks } = yScale();
+  const left = Math.max(64, Math.max(...ticks.map(tick => tick.label.length)) * 7.5 + 16);
+  const x = time => start === end
+    ? (left + right) / 2
+    : left + (time - start) / (end - start) * (right - left);
+  const y = value => bottom - (value - low) / (high - low) * (bottom - MARGIN.top);
+
+  for (const { value, label } of ticks) {
+    el('line', { class: value === low ? 'axis' : 'grid', x1: left, x2: right, y1: y(value), y2: y(value) }, svg);
+    el('text', { x: left - 8, y: y(value), dy: '0.35em', 'text-anchor': 'end' }, svg, label);
+  }
+
+  for (const { time, label } of xTicks(plotted, right - left)) {
+    el('line', { class: 'axis', x1: x(time), x2: x(time), y1: bottom, y2: bottom + 5 }, svg);
+    // Keep labels at the right end inside the chart
+    const labelX = Math.min(x(time), width - label.length * 3.75);
+    el('text', { x: labelX, y: bottom + 20, 'text-anchor': 'middle' }, svg, label);
+  }
+
+  // Break the line where values are missing, unless they are ignored
+  let path = '';
+  plotted.forEach((point, index) => {
+    if (point.value === null) return;
+    point.px = x(point.time);
+    point.py = y(point.value);
+    const hasPrevious = index > 0 && plotted[index - 1].value !== null;
+    const hasNext = index < plotted.length - 1 && plotted[index + 1].value !== null;
+    path += `${hasPrevious ? 'L' : 'M'}${point.px},${point.py}`;
+    if (!hasPrevious && !hasNext) {
+      el('circle', { class: 'dot', cx: point.px, cy: point.py, r: 4 }, svg);
+    }
+  });
+  el('path', { class: 'line', d: path }, svg);
+
+  hoverLayer = el('g', { visibility: 'hidden' }, svg);
+  el('line', { class: 'crosshair', y1: MARGIN.top, y2: bottom }, hoverLayer);
+  el('circle', { class: 'dot', r: 5 }, hoverLayer);
+}
+
+function showTooltip(index) {
+  activeIndex = index;
+  const point = measured[index];
+  const [line, dot] = hoverLayer.children;
+  line.setAttribute('x1', point.px);
+  line.setAttribute('x2', point.px);
+  dot.setAttribute('cx', point.px);
+  dot.setAttribute('cy', point.py);
+  hoverLayer.setAttribute('visibility', 'visible');
+
+  tooltip.querySelector('strong').textContent = fullNumber.format(point.value);
+  tooltip.querySelector('span').textContent = point.date;
+  tooltip.hidden = false;
+  // Flip to the left of the point near the right edge
+  const gap = 12;
+  const left = point.px + gap + tooltip.offsetWidth > chart.clientWidth
+    ? point.px - gap - tooltip.offsetWidth
+    : point.px + gap;
+  const top = Math.max(point.py - gap - tooltip.offsetHeight, 0);
+  tooltip.style.transform = `translate(${Math.max(left, 0)}px, ${top}px)`;
+}
+
+function hideTooltip() {
+  activeIndex = -1;
+  tooltip.hidden = true;
+  hoverLayer?.setAttribute('visibility', 'hidden');
+}
+
+// Snap to the measured date nearest to the pointer
+function onPointer(event) {
+  if (!measured.length) return;
+  const pointerX = event.clientX - svg.getBoundingClientRect().left;
+  let nearest = 0;
+  measured.forEach((point, index) => {
+    if (Math.abs(point.px - pointerX) < Math.abs(measured[nearest].px - pointerX)) nearest = index;
+  });
+  showTooltip(nearest);
+}
+
+svg.addEventListener('pointermove', onPointer);
+svg.addEventListener('pointerdown', onPointer);
+svg.addEventListener('pointerleave', hideTooltip);
+svg.addEventListener('blur', hideTooltip);
+svg.addEventListener('keydown', event => {
+  if (event.key === 'Escape') return hideTooltip();
+  if (!measured.length) return;
+  const last = measured.length - 1;
+  const current = activeIndex < 0 ? last : activeIndex;
+  const target = {
+    ArrowLeft: activeIndex < 0 ? last : Math.max(current - 1, 0),
+    ArrowRight: Math.min(current + 1, last),
+    Home: 0,
+    End: last,
+  }[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  showTooltip(target);
+});
+select.addEventListener('change', selectPair);
+skipEmpty.addEventListener('change', selectPair);
+fitY.addEventListener('change', draw);
+new ResizeObserver(draw).observe(chart);
+
+fetch(DATA_URL)
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.text();
+  })
+  .then(text => {
+    parseTsv(text);
+    select.append(...header.slice(1).map(name => new Option(name, name, name === DEFAULT_PAIR, name === DEFAULT_PAIR)));
+    select.disabled = false;
+    selectPair();
+  })
+  .catch(error => {
+    console.error(error);
+    status.hidden = false;
+    status.textContent = `Failed to load data (${error.message}).`;
+  });
+</script>
 </body>
 </html>
