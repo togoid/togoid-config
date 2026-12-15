@@ -1,0 +1,7 @@
+link:
+  file: sample.tsv
+  forward: TIO_000032
+  reverse: TIO_000033
+update:
+  frequency: Monthly
+  method: awk -F "\t" '!/^#/ && $38 != "na" { sub(/\.[0-9]+$/, "", $1); n = split($38, pmids, ";"); for (i = 1; i <= n; i++) print $1 "\t" pmids[i] }' $TOGOID_ROOT/input/assembly_insdc/assembly_summary_genbank.txt
