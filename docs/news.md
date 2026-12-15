@@ -1,4 +1,9 @@
-Datasets last updated: 2026-12-05
+Datasets last updated: 2026-12-14
+
+# 2026-12-15
+- New pairs have been added.
+  - `assembly_insdc-pubmed`
+  - `assembly_refseq-pubmed`
 
 # 2026-11-04
 - New pairs have been added.
