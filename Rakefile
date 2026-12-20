@@ -427,7 +427,15 @@ module TogoID
       File.open("#{dir}/download.lock", "a") do |lockfile|
         if lockfile.flock(File::LOCK_EX)
           # Each downloader needs to implement a block returning true when update procedure is executed (othewise false)
-          if yield block
+          # Errors raised in the block (e.g. a failed `sh` due to server trouble) are reported but do not abort
+          # the whole rake run; the timestamp is preserved so that dependent pairs keep their previous outputs.
+          updated = begin
+            yield block
+          rescue StandardError => e
+            $stderr.puts "Error: preparation in #{dir} failed: #{e.message}"
+            false
+          end
+          if updated
             $stderr.puts "# Overwriting timestamp of the #{dir}/download.lock"
             lockfile.truncate(0)
             lockfile.puts `date +%FT%T`
@@ -1360,16 +1368,17 @@ namespace :prepare do
     download_lock(INPUT_SWISSLIPIDS_DIR) do
       updated = false
 
-      input_file = "#{INPUT_SWISSLIPIDS_DIR}/lipids.tsv.gz"
-      input_url = "https://www.swisslipids.org/api/file.php?cas=download_files&file=lipids.tsv"
-      sh "wget --quiet --no-check-certificate -O #{input_file} '#{input_url}'"
-      sh "gzip -dc #{input_file} > #{INPUT_SWISSLIPIDS_DIR}/lipids.tsv"
-
-      input_file = "#{INPUT_SWISSLIPIDS_DIR}/lipids2uniprot.tsv.gz"
-      input_url = "https://www.swisslipids.org/api/file.php?cas=download_files&file=lipids2uniprot.tsv"
-      sh "wget --quiet --no-check-certificate -O #{input_file} '#{input_url}'"
-      sh "gzip -dc #{input_file} > #{INPUT_SWISSLIPIDS_DIR}/lipids2uniprot.tsv"
-      updated = true
+      %w[lipids lipids2uniprot].each do |name|
+        input_file = "#{INPUT_SWISSLIPIDS_DIR}/#{name}.tsv.gz"
+        input_url = "https://www.swisslipids.org/api/file.php?cas=download_files&file=#{name}.tsv"
+        # Download to temporary files first so that a failed download does not clobber the previous files
+        # (wget -O truncates the output file even when the download fails)
+        sh "wget --quiet --no-check-certificate -O #{input_file}.tmp '#{input_url}'"
+        sh "gzip -dc #{input_file}.tmp > #{INPUT_SWISSLIPIDS_DIR}/#{name}.tsv.tmp"
+        sh "mv #{input_file}.tmp #{input_file}"
+        sh "mv #{INPUT_SWISSLIPIDS_DIR}/#{name}.tsv.tmp #{INPUT_SWISSLIPIDS_DIR}/#{name}.tsv"
+        updated = true
+      end
       updated
     end
   end
