@@ -1,10 +1,11 @@
+Error: check_remote_file_time(input/cellosaurus/cellosaurus.txt, https://ftp.expasy.org/databases/cellosaurus/cellosaurus.txt): no time information in ""
+Error: Remote file is empty
+Error: check_remote_file_time(input/glytoucan/glycosmos_ggdbs_pubmed.csv, https://glycosmos.org/download/glycosmos_ggdbs_pubmed.csv): no time information in ""
+Error: Remote file is empty
 Error: check_remote_file_time(input/hmdb/hmdb_metabolites.zip, https://hmdb.ca/system/downloads/current/hmdb_metabolites.zip): no time information in ""
 curl: (22) The requested URL returned error: 403
 Error: download_file(input/hmdb, https://hmdb.ca/system/downloads/current/hmdb_metabolites.zip): Command failed with status (22): [curl -sS -R -f -L -o 'input/hmdb/hmdb_meta...]
 Error: check_remote_file_time(input/homologene/homologene.data, https://ftp.ncbi.nlm.nih.gov/pub/HomoloGene/current/homologene.data): no time information in ""
-Error: Remote file is empty
-Error: check_remote_file_time(input/interpro/interpro2go, https://ftp.ebi.ac.uk/pub/databases/interpro/current_release/interpro2go): no time information in ""
-Error: Remote file is empty
 Error: Remote file is empty
 Error: check_remote_file_time(input/mirbase/mirna.txt, https://www.mirbase.org/download/CURRENT/database_files/mirna.txt): no time information in ""
 curl: (22) The requested URL returned error: 500
@@ -15,16 +16,31 @@ Error: download_file(input/mirbase, https://www.mirbase.org/download/CURRENT/dat
 Error: check_remote_file_time(input/mirbase/mirna_pre_mature.txt, https://www.mirbase.org/download/CURRENT/database_files/mirna_pre_mature.txt): no time information in ""
 curl: (22) The requested URL returned error: 500
 Error: download_file(input/mirbase, https://www.mirbase.org/download/CURRENT/database_files/mirna_pre_mature.txt): Command failed with status (22): [curl -sS -R -f -L -o 'input/mirbase/mirna_...]
-Error: check_remote_file_time(input/rnacentral/id_mapping.tsv.gz, https://ftp.ebi.ac.uk/pub/databases/RNAcentral/current_release/id_mapping/id_mapping.tsv.gz): no time information in ""
+Error: check_remote_file_time(input/prosite/prosite.dat, https://ftp.expasy.org/databases/prosite/prosite.dat): no time information in ""
 Error: Remote file is empty
-Error: check_remote_file_time(input/rnacentral/rnacentral.gpi.gz, https://ftp.ebi.ac.uk/pub/databases/RNAcentral/current_release/gpi/rnacentral.gpi.gz): no time information in ""
+Error: check_remote_file_time(input/prosite/prorule.dat, https://ftp.expasy.org/databases/prosite/prorule.dat): no time information in ""
+Error: Remote file is empty
+Error: check_remote_file_time(input/rhea/rhea2uniprot_sprot.tsv, https://ftp.expasy.org/databases/rhea/tsv/rhea2uniprot_sprot.tsv): no time information in ""
+Error: Remote file is empty
+Error: check_remote_file_time(input/rhea/rhea2uniprot_trembl.tsv.gz, https://ftp.expasy.org/databases/rhea/tsv/rhea2uniprot_trembl.tsv.gz): no time information in ""
+Error: Remote file is empty
+Error: check_remote_file_time(input/rhea/rhea2go.tsv, https://ftp.expasy.org/databases/rhea/tsv/rhea2go.tsv): no time information in ""
 Error: Remote file is empty
 Error: preparation in input/swisslipids failed: Command failed with status (8): [wget --quiet --no-check-certificate -O inp...]
 Error: check_remote_file_time(input/togovar/tgvid2pubmed.tsv.gz, https://grch38.togovar.org/public/togoid/tgvid2pubmed.tsv.gz): no time information in ""
 curl: (22) The requested URL returned error: 403
 Error: download_file(input/togovar, https://grch38.togovar.org/public/togoid/tgvid2pubmed.tsv.gz): Command failed with status (22): [curl -sS -R -f -L -o 'input/togovar/tgvid2...]
+Error: Remote file is empty
+Error: check_remote_file_time(input/uniprot/idmapping_selected.tab.gz, https://ftp.ebi.ac.uk/pub/databases/uniprot/current_release/knowledgebase/idmapping/idmapping_selected.tab.gz): no time information in ""
+Error: Remote file is empty
 Error: check_remote_file_time(input/zfin/transcripts.txt, https://zfin.org/downloads/transcripts.txt): no time information in ""
 Error: Remote file is empty
+# Error: output/tsv/chembl_compound-drugbank.tsv new file size per old 0 / 230242 = 0.0 < 0.5
+# Error: Failed to create output/tsv/chembl_compound-drugbank.tsv or created file was empty
+# Error: output/tsv/chembl_compound-hmdb.tsv new file size per old 0 / 293810 = 0.0 < 0.5
+# Error: Failed to create output/tsv/chembl_compound-hmdb.tsv or created file was empty
+# Error: output/tsv/chembl_compound-inchi_key.tsv new file size per old 0 / 79805109 = 0.0 < 0.5
+# Error: Failed to create output/tsv/chembl_compound-inchi_key.tsv or created file was empty
 # Error: output/tsv/chembl_compound-pubchem_substance.tsv new file size per old 0 / 9822667 = 0.0 < 0.5
 # Error: Failed to create output/tsv/chembl_compound-pubchem_substance.tsv or created file was empty
 # Error: output/tsv/chembl_target-ensembl_gene.tsv new file size per old 0 / 61845 = 0.0 < 0.5
@@ -40,6 +56,26 @@ Error: HTTP Error 403: Forbidden: https://api.alpha.glycosmos.org/partialmatch?w
 # Error: Failed to create output/tsv/glytoucan-doid.tsv or created file was empty
 # Error: output/tsv/mbgd_gene-uniprot.tsv new file size per old 1 / 4017692184 = 2.4889910779685557e-10 < 0.5
 # Error: output/tsv/mbgd_gene-uniprot.tsv seems to contain >2 empty lines
+# Error: output/tsv/orphanet_gene-hgnc.tsv new file size per old 0 / 55353 = 0.0 < 0.5
+# Error: Failed to create output/tsv/orphanet_gene-hgnc.tsv or created file was empty
+# Error: output/tsv/orphanet_gene-omim_gene.tsv new file size per old 0 / 61838 = 0.0 < 0.5
+# Error: Failed to create output/tsv/orphanet_gene-omim_gene.tsv or created file was empty
+# Error: output/tsv/orphanet_gene-uniprot.tsv new file size per old 0 / 61592 = 0.0 < 0.5
+# Error: Failed to create output/tsv/orphanet_gene-uniprot.tsv or created file was empty
+# Error: output/tsv/orphanet_phenotype-meddra.tsv new file size per old 0 / 24174 = 0.0 < 0.5
+# Error: Failed to create output/tsv/orphanet_phenotype-meddra.tsv or created file was empty
+# Error: output/tsv/orphanet_phenotype-mesh.tsv new file size per old 0 / 43882 = 0.0 < 0.5
+# Error: Failed to create output/tsv/orphanet_phenotype-mesh.tsv or created file was empty
+# Error: output/tsv/pdb-go.tsv new file size per old 0 / 22585745 = 0.0 < 0.5
+# Error: Failed to create output/tsv/pdb-go.tsv or created file was empty
+# Error: output/tsv/pdb-interpro.tsv new file size per old 0 / 19660125 = 0.0 < 0.5
+# Error: Failed to create output/tsv/pdb-interpro.tsv or created file was empty
+# Error: output/tsv/pubchem_compound-chembl_compound.tsv new file size per old 0 / 65320885 = 0.0 < 0.5
+# Error: Failed to create output/tsv/pubchem_compound-chembl_compound.tsv or created file was empty
+# Error: output/tsv/pubchem_pathway-pubchem_compound.tsv new file size per old 0 / 18580161 = 0.0 < 0.5
+# Error: Failed to create output/tsv/pubchem_pathway-pubchem_compound.tsv or created file was empty
+# Error: output/tsv/pubchem_pathway-wikipathways.tsv new file size per old 0 / 16836 = 0.0 < 0.5
+# Error: Failed to create output/tsv/pubchem_pathway-wikipathways.tsv or created file was empty
 # Error: output/tsv/togovar-clinvar.tsv new file size per old 0 / 15732849 = 0.0 < 0.5
 # Error: Failed to create output/tsv/togovar-clinvar.tsv or created file was empty
 # Error: output/tsv/togovar-dbsnp.tsv new file size per old 1 / 6930080952 = 1.4429845869425278e-10 < 0.5

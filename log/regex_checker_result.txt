@@ -1,4 +1,4 @@
-Sat Dec 19 12:16:50 JST 2026
+Sat Dec 26 08:36:24 JST 2026
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/affy_probeset-ncbigene.tsv | grep -vP '^(\d{3,}(?:_[a-z])?_at)	(\d+)$' | head
 AFFX-HSAC07/X00351_3_at	60
 AFFX-HSAC07/X00351_5_at	60
@@ -91,11 +91,11 @@ awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/clinvar-omim_phenotype.tsv | gre
 11	PS235200
 12	PS235200
 19	PS235200
+23	PS610805
 36	PS120970
 36	PS268000
 37	PS268000
 38	PS268000
-41	PS251200
 awk -F '	' '{print "" $1 "	" "Orphanet_" $2}' output/tsv/clinvar-orphanet_phenotype.tsv | grep -vP '^(?:VCV0*)?(\d{1,9})	(?:ORPHA|ORDO|Orphanet)[:_]([A-Z0-9]+)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/clinvar-uniprot.tsv | grep -vP '^(?:VCV0*)?(\d{1,9})	(?:([A-NR-Z][0-9](?:[A-Z][A-Z0-9][A-Z0-9][0-9]){1,2}(?:-\d+)?)|([OPQ][0-9][A-Z0-9][A-Z0-9][A-Z0-9][0-9](?:-\d+)?)(?:\.\d+)?)$' | head
 awk -F '	' '{print "CL_" $1 "	" "UBERON_" $2}' output/tsv/cl-uberon.tsv | grep -vP '^CL[:_](\d{7})	UBERON[:_](\d{7})$' | head
@@ -529,4 +529,4 @@ awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/wikipathways-ncbigene.tsv | grep
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/wikipathways-uniprot.tsv | grep -vP '^(WP\d{1,5})(?:\_r\d+)?	(?:([A-NR-Z][0-9](?:[A-Z][A-Z0-9][A-Z0-9][0-9]){1,2}(?:-\d+)?)|([OPQ][0-9][A-Z0-9][A-Z0-9][A-Z0-9][0-9](?:-\d+)?)(?:\.\d+)?)$' | head
 awk -F '	' '{print "" $1 "	" "" $2}' output/tsv/zfin_gene-zfin_transcript.tsv | grep -vP '^(ZDB\-[A-Z]+\-\d{6}\-\d+)	(ZDB\-[A-Z]+\-\d{6}\-\d+)$' | head
 no related gene	ZDB-TSCRIPT-200330-1
-Sat Dec 19 14:23:11 JST 2026
+Sat Dec 26 10:16:43 JST 2026
